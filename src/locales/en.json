@@ -1,4 +1,12 @@
 {
+  "音景会让几种环境声随着时间自然起伏。选一个开始听，也可以在「当前混音」里单独调节每种声音。": "Soundscapes blend ambient sounds that ebb and flow over time. Start listening, then adjust each sound in your current mix.",
+  "图标保存失败": "Could not save the sound icon",
+  "汽车": "Car",
+  "咖啡": "Coffee",
+  "室内": "Indoors",
+  "树林": "Forest",
+  "默认音符": "Default note",
+  "音频图标": "Sound icon",
   "静野": "Quiet Field",
   "留一点安静给自己": "A little quiet, just for you",
   "声音分类": "Sound categories",
@@ -471,5 +479,15 @@
   "无法打开浏览器。": "Could not open the browser.",
   "主窗口和迷你播放器共享连续音色滑块": "The full and mini players share a continuous tone slider",
   "新增反馈、GitHub Star 和桌面快捷方式入口": "Added feedback, GitHub Star and desktop shortcut controls",
-  "新增诺曼底细浪与林涧鸟鸣两段 CC0 实录": "Two new CC0 recordings: Normandy shore waves and woodland brook with birds"
+  "新增诺曼底细浪与林涧鸟鸣两段 CC0 实录": "Two new CC0 recordings: Normandy shore waves and woodland brook with birds",
+  "音景": "Soundscapes",
+  "随时间变化的音景": "Evolving soundscapes",
+  "森林雷雨": "Forest thunderstorm",
+  "雨势渐强，鸟鸣退去，远雷偶尔掠过，随后林间重新安静。": "Rain builds, birds retreat, and distant thunder passes before the woods quiet down.",
+  "潮汐海岸": "Tidal shore",
+  "浪声一阵阵涌近，海风在退潮时慢慢显露。": "Waves swell in sets, leaving the sea breeze clearer between them.",
+  "夜雨阅读": "Rainy reading room",
+  "窗外雨声缓慢起伏，室内与远处的雨声交替浮现。": "The rain outside rises and falls as near and distant layers take turns.",
+  "暂停{sound}": "Pause {sound}",
+  "保存为普通组合，保留背景声轨及音量。": "Save the ambient layers and their levels as a regular mix."
 }

@@ -4,13 +4,13 @@
 
 [English](README.md) · **简体中文**
 
-[**下载 Windows 版**](https://github.com/Gary06868/QuietField/releases/download/v1.9.0/QuietField-1.9.0-Windows-x64-public.zip) · [在线试听与介绍](https://gary06868.github.io/QuietField/zh-CN/) · [音源清单](docs/audio-library.md) · [反馈问题](https://github.com/Gary06868/QuietField/issues/new/choose)
+[**下载 Windows 版**](https://github.com/Gary06868/QuietField/releases/download/v2.0.2/QuietField-2.0.2-Windows-x64-public.zip) · [在线试听与介绍](https://gary06868.github.io/QuietField/zh-CN/) · [音源清单](docs/audio-library.md) · [反馈问题](https://github.com/Gary06868/QuietField/issues/new/choose)
 
 [![Windows 构建](https://github.com/Gary06868/QuietField/actions/workflows/build.yml/badge.svg)](https://github.com/Gary06868/QuietField/actions/workflows/build.yml)
 [![代码 MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
 [![最新版本](https://img.shields.io/github/v/release/Gary06868/QuietField)](https://github.com/Gary06868/QuietField/releases/latest)
 
-![静野中文界面：海浪与原野风声混音](docs/images/desktop-zh-CN.png)
+![静野 Windows 版](docs/images/release-hero-zh-CN.png)
 
 ## 按自己的节奏，听见宁静
 
@@ -37,19 +37,21 @@
 
 ![小窗口布局：固定侧栏，按需展开混音](docs/images/compact-window.png)
 
-## 1.9.0 更新
+## 2.0.2 更新
 
-主窗口和迷你播放器共用一个连续音色滑块，旧版原声、柔和、低沉分别保留在 0、50、100。设置新增创建桌面快捷方式和 GitHub Issues 反馈入口，「关于与版权」可前往 GitHub 点 Star。新增两段 CC0 实录，声音库增至 77 种。
+新增森林雷雨、潮汐海岸和夜雨阅读三款动态音景。较长的实录与提前排程改善了衔接，减少短间隔重复。导入音频可从 17 款图标中选择，欢迎区仅在「全部声音」显示。
+
+![森林雷雨音景](docs/images/soundscapes-zh-CN.png)
 
 ## 下载与使用
 
-1. 下载 **[QuietField-1.9.0-Windows-x64-public.zip](https://github.com/Gary06868/QuietField/releases/download/v1.9.0/QuietField-1.9.0-Windows-x64-public.zip)**（约 1.50 GB）。
+1. 下载 **[QuietField-2.0.2-Windows-x64-public.zip](https://github.com/Gary06868/QuietField/releases/download/v2.0.2/QuietField-2.0.2-Windows-x64-public.zip)**（约 1.49 GB）。
 2. **完整解压**整个 ZIP。
 3. 运行 `QuietField-win32-x64/静野.exe`。
 
 将整个文件夹保存在固定位置后，可以在「设置 → 常规」创建桌面快捷方式。任务栏图标指向程序的位置，移动文件夹后可重新固定。
 
-不需要 Node.js、Python 或账号。保留程序同目录的其他文件，不要单独移出 EXE。[发布页](https://github.com/Gary06868/QuietField/releases/tag/v1.9.0)有 SHA-256 校验文件。源码包不含完整声音库；已注明修改的「海岸浪潮」文件和新增 4 段公开 HQ MP3 随源码提供，其他录音由开发者按下面步骤获取。
+不需要 Node.js、Python 或账号。保留程序同目录的其他文件，不要单独移出 EXE。[发布页](https://github.com/Gary06868/QuietField/releases/tag/v2.0.2)有 SHA-256 校验文件。源码包不含完整声音库；已注明修改的「海岸浪潮」文件和新增 4 段公开 HQ MP3 随源码提供，其他录音由开发者按下面步骤获取。
 
 目前提供 **Windows x64** 版本；macOS、Linux、Windows ARM64 暂无发行包。程序未代码签名，首次下载可能出现系统信誉提示，请只从此仓库的正式发布页下载。本机测试和 Windows 云端构建不代表所有电脑均已实测。
 
@@ -80,7 +82,7 @@ npm start
 npm run package
 ```
 
-发行目录为 `releases/1.9.0-public/`。下载和构建均检查 SHA-256；上游变化时停止等待复核。BigSoundBank 下载器遵循官网表单和匿名倒计时。
+发行目录为 `releases/2.0.2-public/`。下载和构建均检查 SHA-256；上游变化时停止等待复核。BigSoundBank 下载器遵循官网表单和匿名倒计时。
 
 桌面检查使用独立测试数据，需要桌面会话：
 

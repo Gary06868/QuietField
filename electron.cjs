@@ -5,10 +5,10 @@ const path=require('node:path');
 const fs=require('node:fs');
 const {pathToFileURL}=require('node:url');
 const editionInfo=require('./dist/edition.json');
-const publicEdition=editionInfo.edition==='public',reviewBuild=editionInfo.review===true;
-app.setName(reviewBuild?'QuietField-Review':publicEdition?'QuietField-Public':'QuietField');
+const publicEdition=editionInfo.edition==='public',reviewBuild=editionInfo.review===true,storeBuild=editionInfo.store===true;
+app.setName(storeBuild?'QuietField-Store':reviewBuild?'QuietField-Review':publicEdition?'QuietField-Public':'QuietField');
 const appId=reviewBuild?'org.quietfield.desktop.review':publicEdition?'org.quietfield.desktop.public':'org.quietfield.desktop';
-if(process.platform==='win32')app.setAppUserModelId(appId);
+if(process.platform==='win32'&&!storeBuild)app.setAppUserModelId(appId);
 if(process.env.QUIET_FIELD_TEST_DATA)app.setPath('userData',process.env.QUIET_FIELD_TEST_DATA);
 protocol.registerSchemesAsPrivileged([{scheme:'quiet',privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true}}]);
 let win,blocker,companion;
@@ -45,7 +45,7 @@ else {
       return true;
     });
     ipcMain.handle('desktop-shortcut',event=>{
-      if(!trusted(event)||process.platform!=='win32'||!app.isPackaged)return 'unavailable';
+      if(storeBuild||!trusted(event)||process.platform!=='win32'||!app.isPackaged)return 'unavailable';
       const target=fs.realpathSync(process.execPath);
       const temp=fs.realpathSync(app.getPath('temp'));
       const relative=path.relative(temp,target);
@@ -73,7 +73,7 @@ else {
     win.webContents.on('render-process-gone',stopBlock);
     companion=require('./desktop-companion.cjs')(app,win,root);
   win.on('closed',()=>{stopBlock();companion?.dispose();companion=null;win=null;});
-    if(publicEdition&&!reviewBuild)await require('./desktop-updates.cjs')({app,win,ipcMain,shell});
+    if(publicEdition&&!reviewBuild&&!storeBuild)await require('./desktop-updates.cjs')({app,win,ipcMain,shell});
     win.loadURL('quiet://app/index.html');
   });
   app.on('window-all-closed',()=>app.quit());

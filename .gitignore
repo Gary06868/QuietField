@@ -18,3 +18,4 @@ scripts/catalog.py
 .env*
 scripts/deploy-update.py
 scripts/moodist-tree.json
+dist-store/

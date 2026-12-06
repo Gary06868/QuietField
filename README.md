@@ -4,13 +4,13 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-[**Download for Windows**](https://github.com/Gary06868/QuietField/releases/download/v1.9.0/QuietField-1.9.0-Windows-x64-public.zip) · [Listen & explore](https://gary06868.github.io/QuietField/) · [Sound library](docs/audio-library.en.md) · [Feedback](https://github.com/Gary06868/QuietField/issues/new/choose)
+[**Download for Windows**](https://github.com/Gary06868/QuietField/releases/download/v2.0.2/QuietField-2.0.2-Windows-x64-public.zip) · [Listen & explore](https://gary06868.github.io/QuietField/) · [Sound library](docs/audio-library.en.md) · [Feedback](https://github.com/Gary06868/QuietField/issues/new/choose)
 
 [![Windows build](https://github.com/Gary06868/QuietField/actions/workflows/build.yml/badge.svg)](https://github.com/Gary06868/QuietField/actions/workflows/build.yml)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/Gary06868/QuietField)](https://github.com/Gary06868/QuietField/releases/latest)
 
-![Quiet Field in English — ocean waves and wind in a custom mix](docs/images/desktop-en.png)
+![Quiet Field for Windows](docs/images/release-hero-en.png)
 
 ## A little quiet, on your terms
 
@@ -37,19 +37,21 @@ The library includes 52 original PCM WAV recordings from BigSoundBank, including
 
 ![Compact window with an on-demand mixer](docs/images/compact-window.png)
 
-## New in 1.9.0
+## New in 2.0.2
 
-Drag the tone slider in either the main or mini player. Both players share the same setting, and earlier Natural, Soft and Deep preferences map to 0, 50 and 100. Settings now offers desktop shortcut creation and GitHub Issues, and About links to the repository. Two new CC0 recordings bring the library to 77 sounds.
+Three evolving soundscapes bring rain, wind, birdsong and waves in and out over time. Longer recordings and improved playback scheduling help transitions stay smooth. Imported audio can use any of 17 icons, and the welcome panel now leaves more room for sound categories and saved mixes.
+
+![Forest Thunderstorm soundscape](docs/images/soundscapes-en.png)
 
 ## Download & start listening
 
-1. Download **[QuietField-1.9.0-Windows-x64-public.zip](https://github.com/Gary06868/QuietField/releases/download/v1.9.0/QuietField-1.9.0-Windows-x64-public.zip)** (about 1.50 GB).
+1. Download **[QuietField-2.0.2-Windows-x64-public.zip](https://github.com/Gary06868/QuietField/releases/download/v2.0.2/QuietField-2.0.2-Windows-x64-public.zip)** (about 1.49 GB).
 2. Extract the **whole ZIP** into a folder.
 3. Open `QuietField-win32-x64/静野.exe` (静野 is the app’s Chinese name).
 
 Keep the extracted folder in a permanent location. To create a desktop shortcut, open Settings → General. If you move the folder, recreate the shortcut and pin the app again.
 
-No Node.js, Python, installation wizard or account is needed. Keep the executable with its accompanying files. Checksums are on the [release page](https://github.com/Gary06868/QuietField/releases/tag/v1.9.0). Source archives omit the full sound library; the documented processed Coastal surf asset and four new public HQ MP3 recordings are included. Developers fetch the remaining recordings using the source manifest.
+No Node.js, Python, installation wizard or account is needed. Keep the executable with its accompanying files. Checksums are on the [release page](https://github.com/Gary06868/QuietField/releases/tag/v2.0.2). Source archives omit the full sound library; the documented processed Coastal surf asset and four new public HQ MP3 recordings are included. Developers fetch the remaining recordings using the source manifest.
 
 **Platform:** Windows x64. macOS, Linux and Windows ARM64 builds are not available yet. The app is unsigned, so Windows may show a reputation warning; use this repository’s official releases. Local desktop tests and Windows CI are not a substitute for testing on every PC.
 
@@ -80,7 +82,7 @@ npm start
 npm run package
 ```
 
-Packages go to `releases/1.9.0-public/`. Downloads and builds verify the per-file SHA-256 manifest; changed upstream files stop the build for review. BigSoundBank downloads follow its official form and anonymous waiting period.
+Packages go to `releases/2.0.2-public/`. Downloads and builds verify the per-file SHA-256 manifest; changed upstream files stop the build for review. BigSoundBank downloads follow its official form and anonymous waiting period.
 
 Desktop checks require a desktop session and use isolated test data:
 

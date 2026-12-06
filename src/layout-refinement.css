@@ -79,3 +79,22 @@ dialog.settings-dialog[open]{display:flex;flex-direction:column}
 .app dialog.mixer-dialog>.mixer{flex:1;min-height:0;max-height:none;margin:0;padding:0;overflow-y:auto;overflow-x:hidden}
 .mixer .mix-list{overscroll-behavior:auto}
 @media(max-width:540px){.app dialog.settings-dialog{height:calc(100dvh - 40px);max-height:calc(100dvh - 40px)}}
+.scene-list{display:grid;gap:10px}
+.scene-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:16px;border:1px solid #79b9ee42;border-radius:12px;background:#0b2032b0;color:#c8e2f5}
+.scene-card.active{border-color:#61bff7a0;background:#10314ecc}
+.scene-card>svg{color:#8ad4ff}
+.scene-card p{margin-top:5px;color:#a8bfd4;font-size:12px;line-height:1.55}
+.scene-card button{white-space:nowrap}
+.mixer-header .scene-current{margin-left:auto;margin-right:8px;color:#95d6ff}
+@media(max-width:480px){.scene-card{gap:9px;padding:12px}.scene-card h3{font-size:14px}.scene-card>svg{width:20px}.scene-card button{padding:7px 8px}}
+
+.sound-icon-picker{min-inline-size:0;margin:12px 0 16px;padding:0;border:0}
+.sound-icon-picker legend{padding:0 0 7px;color:#bfd6e8;font-size:13px}
+.sound-icon-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.sound-icon-options label{position:relative;min-width:0;cursor:pointer}
+.sound-icon-options input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+.sound-icon-options span{display:grid;place-items:center;min-height:40px;border:1px solid #83bddb35;border-radius:8px;color:#adc8df;background:#071c30}
+.sound-icon-options label:hover span,.sound-icon-options input:checked+span{border-color:#63c9ff;background:#15486a;color:#e8f7ff}
+.sound-icon-options input:focus-visible+span{outline:2px solid #90defd;outline-offset:2px}
+.sound-icon-picker:disabled{opacity:.55}
+.scene-help{margin:-2px 0 14px;color:#b7ccdc;font-size:13px;line-height:1.65}

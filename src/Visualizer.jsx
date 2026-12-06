@@ -7,14 +7,11 @@ export function Visualizer({engine,playing,disabled=false,mode='ring'}) {
     if(disabled)return;
     const canvas=ref.current,ctx=canvas.getContext('2d');
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    let frame=0,last=0,disposed=false;
+    let frame=0,last=0,w=0,h=0;
     const data=new Uint8Array(256);
-    const draw=time=>{
-      if(disposed)return;
-      frame=requestAnimationFrame(draw);
-      if(document.hidden||time-last<33)return;last=time;
-      const box=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
-      const w=box.width,h=box.height;if(!w||!h)return;
+    const draw=()=>{
+      if(!w||!h||document.hidden)return;
+      const dpr=Math.min(devicePixelRatio||1,2);
       if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
       ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
       data.fill(0);
@@ -40,8 +37,29 @@ export function Visualizer({engine,playing,disabled=false,mode='ring'}) {
         }
       }
     };
-    frame=requestAnimationFrame(draw);
-    return()=>{disposed=true;cancelAnimationFrame(frame);};
+    const tick=time=>{
+      frame=requestAnimationFrame(tick);
+      if(time-last>=40){last=time;draw();}
+    };
+    const refresh=()=>{
+      cancelAnimationFrame(frame);
+      draw();
+      if(playing&&!reduced.matches&&!document.hidden&&w&&h)frame=requestAnimationFrame(tick);
+    };
+    const resize=()=>{
+      const box=canvas.getBoundingClientRect();w=box.width;h=box.height;refresh();
+    };
+    const observer=new ResizeObserver(resize);
+    observer.observe(canvas);
+    document.addEventListener('visibilitychange',refresh);
+    reduced.addEventListener('change',refresh);
+    resize();
+    return()=>{
+      observer.disconnect();
+      document.removeEventListener('visibilitychange',refresh);
+      reduced.removeEventListener('change',refresh);
+      cancelAnimationFrame(frame);
+    };
   },[engine,playing,mode,disabled,locale]);
   return <canvas ref={ref} className={`visualizer ${mode}`} aria-hidden="true"/>;
 }

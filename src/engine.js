@@ -2,7 +2,10 @@ import {files} from './storage.js';
 import {protectionCurve,trackVolume,masterVolume} from './loudness.js';
 import {SerialQueue,makeRoom,pcmBytes,PCM_LIMIT,MiB} from './audio-budget.js';
 import {normalizeTone, toneGains} from '../tone.mjs';
+import {sceneLevel} from './dynamic-scenes.js';
 export const MIX_FADE_SECONDS=.8;
+const SCENE_LOOKAHEAD_SECONDS=90;
+const SCENE_REFRESH_SECONDS=30;
 export class AudioEngine {
   constructor() {this.tracks=new Map(); this.cache=new Map(); this.pending=new Map(); this.jobs=new Map(); this.serial=0; this.masterValue=.5; this.playing=false; this.sleepAt=0; this.token=0;this.decodeQueue=new SerialQueue();this.memoryBudget=(globalThis.navigator?.deviceMemory<=4?192:384)*MiB;this.mixRequest=0;this.preparing=new Map();this.sourceRefs=new Map();this.transition=null;this.motions=new Map();this.dynamicSoundscape=false;this.tone='natural';this.focusQuiet=false;}
   init() {
@@ -57,7 +60,9 @@ export class AudioEngine {
       }
       const buffer=this.ctx.createBuffer(processed.channels.length,processed.channels[0].length,processed.rate);
       processed.channels.forEach((c,i)=>buffer.copyToChannel(c,i));
-      const result={buffer,details:{...processed,channels:buffer.numberOfChannels},bytes:buffer.length*buffer.numberOfChannels*4};
+      // The AudioBuffer owns the samples now. Keep only scalar metadata in the cache.
+      const {channels,...details}=processed;
+      const result={buffer,details:{...details,channels:buffer.numberOfChannels},bytes:buffer.length*buffer.numberOfChannels*4};
       this.cache.set(sound.id,result);this.evict();return result;
     });
     this.pending.set(sound.id,promise);
@@ -73,7 +78,7 @@ export class AudioEngine {
   async recover(){
     if(!this.playing||!this.ctx)return;
     if(this.sleepAt&&Date.now()>=this.sleepAt){this.pause();return;}
-    await this.ctx.resume();this.scheduleMaster();
+    await this.ctx.resume();this.scheduleMaster();this.scheduleScene();
   }
   evict() {
     let total=[...this.cache.values()].reduce((n,x)=>n+x.bytes,0);
@@ -103,22 +108,48 @@ export class AudioEngine {
       if(!param)continue;param.cancelAndHoldAtTime(now);param.linearRampToValueAtTime(target,now+1);
     }
   }
-  attachTrack(buffer,volume,bus,source=null) {
+  attachTrack(buffer,volume,bus,source=null,sceneStart=null) {
     const gain=this.ctx.createGain(),fresh=!source;
     if(fresh){source=this.ctx.createBufferSource();source.buffer=buffer;source.loop=true;source.loopStart=0;source.loopEnd=buffer.duration;}
     if(fresh){const motion={gain:this.ctx.createGain()};source.connect(motion.gain);this.motions.set(source,motion);if(this.dynamicSoundscape)this.updateMotion(motion);}
-    gain.gain.value=volume;this.motions.get(source).gain.connect(gain);gain.connect(bus);
+    gain.gain.value=volume;this.motions.get(source).gain.connect(gain);
+    const envelope=sceneStart===null?null:this.ctx.createGain();
+    if(envelope){envelope.gain.value=sceneStart;gain.connect(envelope).connect(bus);}
+    else gain.connect(bus);
     this.sourceRefs.set(source,(this.sourceRefs.get(source)||0)+1);
     if(fresh)source.start();
-    return {source,gain,volume};
+    return {source,gain,volume,envelope};
   }
   releaseTrack(slot) {
     if(!slot.source||slot.released)return;
     slot.released=true;clearTimeout(slot.releaseTimer);
-    const motion=this.motions.get(slot.source);motion.gain.disconnect(slot.gain);slot.gain.disconnect();
+    const motion=this.motions.get(slot.source);motion.gain.disconnect(slot.gain);slot.gain.disconnect();slot.envelope?.disconnect();
     const refs=(this.sourceRefs.get(slot.source)||1)-1;
     if(refs)this.sourceRefs.set(slot.source,refs);
     else{this.sourceRefs.delete(slot.source);slot.source.stop();slot.source.disconnect();motion.oscillator?.stop();motion.oscillator?.disconnect();motion.depth?.disconnect();motion.gain.disconnect();this.motions.delete(slot.source);}
+  }
+  scheduleScene() {
+    clearTimeout(this.sceneTimer);
+    if(!this.playing||!this.scene)return;
+    const {definition,start,seed}=this.scene;
+    const now=this.ctx.currentTime,elapsed=Math.max(0,now-start);
+    const endStep=Math.ceil(elapsed)+SCENE_LOOKAHEAD_SECONDS;
+    for(const [id,slot] of this.tracks) {
+      if(!slot.envelope)continue;
+      const param=slot.envelope.gain;
+      const queued=slot.sceneScheduledStep;
+      let step=(queued??Math.floor(elapsed))+1;
+      if(queued===undefined||queued<elapsed){
+        // Start a new layer at its current level. After a long stall, glide from
+        // the last value Web Audio actually reached before the queue ran out.
+        param.setValueAtTime(sceneLevel(definition,id,queued??elapsed,seed),now);
+        step=Math.floor(elapsed)+(queued===undefined?1:5);
+      }
+      for(;step<=endStep;step++)param.linearRampToValueAtTime(sceneLevel(definition,id,step,seed),start+step);
+      slot.sceneScheduledStep=endStep;
+    }
+    // Extend the existing automation so a delayed renderer does not interrupt it.
+    this.sceneTimer=setTimeout(()=>this.scheduleScene(),SCENE_REFRESH_SECONDS*1000);
   }
   cancelMixSwitch() {this.mixRequest++;this.preparing.clear();}
   finishMixTransition(force=false) {
@@ -131,7 +162,7 @@ export class AudioEngine {
     transition.old.bus.disconnect();transition.old.fade.disconnect();
     this.transition=null;transition.resolve();this.evict();
   }
-  async switchMix(entries) {
+  async switchMix(entries,definition=null) {
     if(entries.length>8)throw new Error('最多同时混合 8 种声音，先移除一种再添加');
     const request=++this.mixRequest,wasPlaying=this.playing,current=()=>request===this.mixRequest;
     this.preparing=new Map(entries.map(([sound])=>[sound.id,true]));
@@ -154,17 +185,21 @@ export class AudioEngine {
       }
       const old={tracks:this.tracks,bus:this.bus,fade:this.sceneFade};
       const bus=this.ctx.createGain(),fade=this.ctx.createGain(),tracks=new Map();
+      const seed=Math.floor(Math.random()*0x100000000);
       bus.gain.value=.7/Math.sqrt(Math.max(1,prepared.size));fade.gain.value=0;
       bus.connect(fade).connect(this.toneLow||this.limiter);
       try{
-        for(const [id,{buffer,volume}] of prepared)tracks.set(id,this.attachTrack(buffer,volume,bus,old.tracks.get(id)?.source));
+        for(const [id,{buffer,volume}] of prepared)tracks.set(id,this.attachTrack(
+          buffer,volume,bus,old.tracks.get(id)?.source,definition?sceneLevel(definition,id,0,seed):null));
       }catch(error){for(const slot of tracks.values())this.releaseTrack(slot);bus.disconnect();fade.disconnect();throw error;}
       this.tracks=tracks;this.bus=bus;this.sceneFade=fade;
       const now=this.ctx.currentTime,duration=wasPlaying&&[...old.tracks.values()].some(slot=>slot.source)?MIX_FADE_SECONDS:.2;
+      this.scene=definition?{definition,start:now,seed}:null;
       // Complementary linear envelopes avoid doubling shared/correlated audio.
       old.fade.gain.cancelAndHoldAtTime(now);if(!wasPlaying)old.fade.gain.setValueAtTime(0,now);old.fade.gain.linearRampToValueAtTime(0,now+duration);
       fade.gain.setValueAtTime(0,now);fade.gain.linearRampToValueAtTime(1,now+duration);
       if(!wasPlaying){this.playing=true;this.scheduleMaster();window.desktop?.playing(true);}
+      if(this.scene||this.sceneTimer)this.scheduleScene();
       let resolve;const done=new Promise(value=>{resolve=value;});
       this.transition={old,end:now+duration,done,resolve,timer:setTimeout(()=>this.finishMixTransition(),duration*1000)};
       return true;
@@ -177,13 +212,20 @@ export class AudioEngine {
     try {
       const {buffer}=await this.load(sound);
       if(this.tracks.get(sound.id)!==slot)return;
-      Object.assign(slot,this.attachTrack(buffer,0,this.bus),{volume:slot.volume});
+      const scene=this.scene;
+      const level=scene?sceneLevel(scene.definition,sound.id,this.ctx.currentTime-scene.start,scene.seed):null;
+      Object.assign(slot,this.attachTrack(buffer,0,this.bus,null,level),{volume:slot.volume});
       slot.gain.gain.setTargetAtTime(slot.volume,this.ctx.currentTime,.12);this.balance();
+      if(scene)this.scheduleScene();
     } catch(error) {if(this.tracks.get(sound.id)===slot)this.tracks.delete(sound.id);throw error;}
   }
   remove(id) {
     const slot=this.tracks.get(id);if(!slot)return;
     this.tracks.delete(id);
+    if(!this.tracks.size){
+      this.scene=null;
+      clearTimeout(this.sceneTimer);
+    }
     if(slot.source) {
       slot.gain.gain.setTargetAtTime(0,this.ctx.currentTime,.07);
       // A shared source may still feed the outgoing scene during a mix switch.
@@ -207,7 +249,7 @@ export class AudioEngine {
       p.linearRampToValueAtTime(0,now+Math.max(.21,remaining));
     }
   }
-  async play() {this.init();clearTimeout(this.pauseHandle);this.playing=true;await this.ctx.resume();this.scheduleMaster();window.desktop?.playing(this.playing);}
-  pause() {this.cancelMixSwitch();this.playing=false;this.scheduleMaster();clearTimeout(this.pauseHandle);this.pauseHandle=setTimeout(()=>{if(!this.playing){this.finishMixTransition(true);this.ctx?.suspend();}},250);window.desktop?.playing(false);}
+  async play() {this.init();clearTimeout(this.pauseHandle);this.playing=true;await this.ctx.resume();this.scheduleMaster();if(this.scene)this.scheduleScene();window.desktop?.playing(this.playing);}
+  pause() {this.cancelMixSwitch();this.playing=false;clearTimeout(this.sceneTimer);this.scheduleMaster();clearTimeout(this.pauseHandle);this.pauseHandle=setTimeout(()=>{if(!this.playing){this.finishMixTransition(true);this.ctx?.suspend();}},250);window.desktop?.playing(false);}
   setSleep(deadline) {this.sleepAt=deadline;this.scheduleMaster();}
 }
