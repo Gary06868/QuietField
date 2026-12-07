@@ -1,7 +1,10 @@
 import {chineseUI,englishUI,openBackground} from './test-locale.mjs';
 import {_electron as electron,chromium} from 'playwright';
 import fs from 'node:fs/promises';import path from 'node:path';import http from 'node:http';import assert from 'node:assert/strict';
-const root=process.cwd(),out=path.join(root,'test-results/release-1.9.0');await fs.mkdir(out,{recursive:true});
+const root=process.cwd();
+const {version}=JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8'));
+const out=path.join(root,'test-results','release-'+version);await fs.mkdir(out,{recursive:true});
+const zipUrl='https://github.com/Gary06868/QuietField/releases/download/v'+version+'/QuietField-'+version+'-Windows-x64-public.zip';
 if(process.argv.includes('--capture-app')){
  const env={...process.env,QUIET_FIELD_TEST_DATA:path.join(out,'capture-'+Date.now())};delete env.ELECTRON_RUN_AS_NODE;
  const app=await electron.launch({executablePath:process.argv[2],env});
@@ -24,14 +27,18 @@ const browser=await chromium.launch({channel:'msedge',headless:true,args:['--mut
 try{const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  for(const [suffix,lang] of [['','en'],['zh-CN/','zh-CN']]){
   await page.goto(base+suffix);assert.equal(await page.locator('html').getAttribute('lang'),lang);
-  assert.match(await page.locator('.primary').getAttribute('href'),/v1\.9\.0\/QuietField-1\.9\.0-Windows-x64-public.zip$/);
+  const storeUrl=new URL(await page.locator('.primary').getAttribute('href'));
+  assert.equal(storeUrl.origin+storeUrl.pathname,'https://apps.microsoft.com/detail/9mzgkm5z86t2');
+  assert.equal(storeUrl.searchParams.get('cid'),'quietfield-site-'+(lang==='zh-CN'?'zh':'en'));
+  assert.equal(await page.locator('.portable-link').getAttribute('href'),zipUrl);
+  assert.equal(await page.locator('.listen-link').getAttribute('href'),'#listen');
   assert.equal(await page.locator('.star-support').getAttribute('href'),'https://github.com/Gary06868/QuietField');assert.equal(await page.locator('.star-support').getAttribute('rel'),'noopener noreferrer');
-  assert.match(await page.locator('.facts').innerText(),/1.9.0/);assert.match(await page.locator('.big-number').innerText(),/77/);
-  const schema=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());assert.equal(schema.softwareVersion,'1.9.0');
-  for(const width of [1440,768,390]){await page.setViewportSize({width,height:980});await page.locator('.screenshot').scrollIntoViewIfNeeded();await page.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));await page.evaluate(()=>scrollTo(0,0));assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+lang+' '+width);await page.screenshot({path:path.join(out,lang+'-'+width+'.png'),fullPage:true});}
+  assert.ok((await page.locator('.facts').innerText()).includes(version));assert.match(await page.locator('.big-number').innerText(),/77/);
+  const schema=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());assert.equal(schema.softwareVersion,version);
+  for(const width of [1440,768,390,320]){await page.setViewportSize({width,height:980});await page.locator('.screenshot').scrollIntoViewIfNeeded();await page.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));await page.evaluate(()=>scrollTo(0,0));assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow '+lang+' '+width);await page.screenshot({path:path.join(out,lang+'-'+width+'.png'),fullPage:true});}
   for(let i=0;i<3;i++){await page.locator('.sample-play').nth(i).click();await page.waitForFunction(i=>document.querySelectorAll('audio')[i].currentTime>.2,i);assert.equal(await page.locator('audio').evaluateAll(a=>a.filter(x=>!x.paused).length),1);}
   await page.locator('.sample-play').nth(2).click();assert.equal(await page.locator('audio').evaluateAll(a=>a.filter(x=>!x.paused).length),0);
-  checks.push(lang+': download / star / version / 3 sizes / all 3 real previews');
+  checks.push(lang+': Store / ZIP / Star / 4 sizes / 3 real previews');
  }
  assert.deepEqual(errors,[]);await fs.writeFile(path.join(out,remote?'live-site.json':'local-site.json'),JSON.stringify({passed:true,base,checks,errors},null,2));console.log('PASS',JSON.stringify(checks));
 }finally{await browser.close();server?.close();}

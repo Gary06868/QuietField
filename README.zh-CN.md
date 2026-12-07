@@ -4,7 +4,7 @@
 
 [English](README.md) · **简体中文**
 
-[**下载 Windows 版**](https://github.com/Gary06868/QuietField/releases/download/v2.0.2/QuietField-2.0.2-Windows-x64-public.zip) · [在线试听与介绍](https://gary06868.github.io/QuietField/zh-CN/) · [音源清单](docs/audio-library.md) · [反馈问题](https://github.com/Gary06868/QuietField/issues/new/choose)
+[**在 Microsoft Store 免费安装**](https://apps.microsoft.com/detail/9mzgkm5z86t2?cid=quietfield-github-zh) · [GitHub 下载（ZIP）](https://github.com/Gary06868/QuietField/releases/download/v2.0.2/QuietField-2.0.2-Windows-x64-public.zip) · [在线试听与介绍](https://gary06868.github.io/QuietField/zh-CN/) · [音源清单](docs/audio-library.md) · [反馈问题](https://github.com/Gary06868/QuietField/issues/new/choose)
 
 [![Windows 构建](https://github.com/Gary06868/QuietField/actions/workflows/build.yml/badge.svg)](https://github.com/Gary06868/QuietField/actions/workflows/build.yml)
 [![代码 MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
@@ -45,17 +45,21 @@
 
 ## 下载与使用
 
+[在 Microsoft Store 免费安装](https://apps.microsoft.com/detail/9mzgkm5z86t2?cid=quietfield-github-zh)。商店负责安装和更新。两种版本各自保存设置和导入音频。
+
+**GitHub ZIP 版**
+
 1. 下载 **[QuietField-2.0.2-Windows-x64-public.zip](https://github.com/Gary06868/QuietField/releases/download/v2.0.2/QuietField-2.0.2-Windows-x64-public.zip)**（约 1.49 GB）。
 2. **完整解压**整个 ZIP。
 3. 运行 `QuietField-win32-x64/静野.exe`。
 
 将整个文件夹保存在固定位置后，可以在「设置 → 常规」创建桌面快捷方式。任务栏图标指向程序的位置，移动文件夹后可重新固定。
 
-不需要 Node.js、Python 或账号。保留程序同目录的其他文件，不要单独移出 EXE。[发布页](https://github.com/Gary06868/QuietField/releases/tag/v2.0.2)有 SHA-256 校验文件。源码包不含完整声音库；已注明修改的「海岸浪潮」文件和新增 4 段公开 HQ MP3 随源码提供，其他录音由开发者按下面步骤获取。
+GitHub ZIP 版无需 Node.js、Python 或应用账号。保留程序同目录的其他文件，不要单独移出 EXE。[发布页](https://github.com/Gary06868/QuietField/releases/tag/v2.0.2)有 SHA-256 校验文件。源码包不含完整声音库；已注明修改的「海岸浪潮」文件和新增 4 段公开 HQ MP3 随源码提供，其他录音由开发者按下面步骤获取。
 
-目前提供 **Windows x64** 版本；macOS、Linux、Windows ARM64 暂无发行包。程序未代码签名，首次下载可能出现系统信誉提示，请只从此仓库的正式发布页下载。本机测试和 Windows 云端构建不代表所有电脑均已实测。
+目前提供 **Windows x64** 版本。macOS、Linux、Windows ARM64 暂无发行包。GitHub ZIP 版未代码签名，首次下载可能出现系统信誉提示，请只从此仓库的正式发布页下载。本机测试和 Windows 云端构建不代表所有电脑均已实测。
 
-**升级**：1.6.1 起，Windows x64 公开版在可写文件夹中支持通过“消息”直接更新。程序校验正式发布包、准备完成后重启，并保留旧版备份；新版启动失败会回退。已发布 1.5.0 的用户需先手动解压安装一次后续版本。公开版偏好和导入文件独立保存在 `%APPDATA%/QuietField-Public`，保留该目录即可继续使用。语言切换不改变声音 ID 或你自己写的方案名称。
+**GitHub ZIP 版更新**：1.6.1 起，Windows x64 公开版在可写文件夹中支持通过“消息”直接更新。程序校验正式发布包、准备完成后重启，并保留旧版备份；新版启动失败会回退。已发布 1.5.0 的用户需先手动解压安装一次后续版本。公开版偏好和导入文件独立保存在 `%APPDATA%/QuietField-Public`，保留该目录即可继续使用。语言切换不改变声音 ID 或你自己写的方案名称。
 
 ## 常见问题
 

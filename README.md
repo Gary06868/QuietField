@@ -4,7 +4,7 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-[**Download for Windows**](https://github.com/Gary06868/QuietField/releases/download/v2.0.2/QuietField-2.0.2-Windows-x64-public.zip) · [Listen & explore](https://gary06868.github.io/QuietField/) · [Sound library](docs/audio-library.en.md) · [Feedback](https://github.com/Gary06868/QuietField/issues/new/choose)
+[**Install from Microsoft Store**](https://apps.microsoft.com/detail/9mzgkm5z86t2?cid=quietfield-github-en) · [Download ZIP from GitHub](https://github.com/Gary06868/QuietField/releases/download/v2.0.2/QuietField-2.0.2-Windows-x64-public.zip) · [Listen & explore](https://gary06868.github.io/QuietField/) · [Sound library](docs/audio-library.en.md) · [Feedback](https://github.com/Gary06868/QuietField/issues/new/choose)
 
 [![Windows build](https://github.com/Gary06868/QuietField/actions/workflows/build.yml/badge.svg)](https://github.com/Gary06868/QuietField/actions/workflows/build.yml)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
@@ -45,17 +45,21 @@ Three evolving soundscapes bring rain, wind, birdsong and waves in and out over 
 
 ## Download & start listening
 
+[Install from Microsoft Store](https://apps.microsoft.com/detail/9mzgkm5z86t2?cid=quietfield-github-en). The Store handles installation and updates. The two editions store settings and imported audio separately.
+
+**GitHub ZIP edition.**
+
 1. Download **[QuietField-2.0.2-Windows-x64-public.zip](https://github.com/Gary06868/QuietField/releases/download/v2.0.2/QuietField-2.0.2-Windows-x64-public.zip)** (about 1.49 GB).
 2. Extract the **whole ZIP** into a folder.
 3. Open `QuietField-win32-x64/静野.exe` (静野 is the app’s Chinese name).
 
 Keep the extracted folder in a permanent location. To create a desktop shortcut, open Settings → General. If you move the folder, recreate the shortcut and pin the app again.
 
-No Node.js, Python, installation wizard or account is needed. Keep the executable with its accompanying files. Checksums are on the [release page](https://github.com/Gary06868/QuietField/releases/tag/v2.0.2). Source archives omit the full sound library; the documented processed Coastal surf asset and four new public HQ MP3 recordings are included. Developers fetch the remaining recordings using the source manifest.
+The GitHub ZIP needs no Node.js, Python, installer or app account. Keep the executable with its accompanying files. Checksums are on the [release page](https://github.com/Gary06868/QuietField/releases/tag/v2.0.2). Source archives omit the full sound library; the documented processed Coastal surf asset and four new public HQ MP3 recordings are included. Developers fetch the remaining recordings using the source manifest.
 
-**Platform:** Windows x64. macOS, Linux and Windows ARM64 builds are not available yet. The app is unsigned, so Windows may show a reputation warning; use this repository’s official releases. Local desktop tests and Windows CI are not a substitute for testing on every PC.
+**Platform:** Windows x64. macOS, Linux and Windows ARM64 builds are not available yet. The GitHub ZIP is unsigned, so Windows may show a reputation warning. Use this repository’s official releases. Local desktop tests and Windows CI are not a substitute for testing on every PC.
 
-**Upgrading:** version 1.6.1 introduces in-app updates under **Messages** for Windows x64 portable builds in a writable folder. It verifies the official release archive, restarts when ready, and keeps a previous-version backup; failed startup rolls back. Published 1.5.0 users first need to extract a newer release into a new folder. Public-edition preferences and imports live separately under `%APPDATA%/QuietField-Public`. Keep that data folder to retain them. Language switching preserves existing sound IDs and user-written mix names.
+**GitHub ZIP updates:** version 1.6.1 introduces in-app updates under **Messages** for Windows x64 portable builds in a writable folder. It verifies the official release archive, restarts when ready, and keeps a previous-version backup; failed startup rolls back. Published 1.5.0 users first need to extract a newer release into a new folder. Public-edition preferences and imports live separately under `%APPDATA%/QuietField-Public`. Keep that data folder to retain them. Language switching preserves existing sound IDs and user-written mix names.
 
 ## Questions
 
